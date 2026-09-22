@@ -31,6 +31,8 @@ ap.add_argument("--tta", type=int, default=1)
 ap.add_argument("--cosine", type=int, default=1)
 ap.add_argument("--optim", default="adamw", choices=["adamw", "sgd", "adam", "radam", "nadam", "rmsprop"])
 ap.add_argument("--tag", default="")
+ap.add_argument("--out_csv", default="results/ablation/e2e_hparam_results.csv",
+                 help="separate path recommended when the row schema differs from the existing file's header")
 args = ap.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 import numpy as np, pandas as pd
@@ -48,7 +50,7 @@ DWI_DIR = paths.DWI_DIR
 CLINICAL_CSV = paths.CLINICAL_CSV
 TRIAD_CKPT = paths.TRIAD_CKPT
 LP_FEATS = "results/linear_probe_features.npz"  # only used for the fixed te_pat_id holdout set
-OUT_CSV = "results/ablation/e2e_hparam_results.csv"
+OUT_CSV = args.out_csv
 OUT_NPZ_DIR = "results/ablation/npz"
 os.makedirs(OUT_NPZ_DIR, exist_ok=True)
 
@@ -224,8 +226,10 @@ print(f"\n★ [{args.target}] OOF AUROC={a:.3f} [{lo:.3f},{hi:.3f}] AP={apv:.3f}
 npz_path = f"{OUT_NPZ_DIR}/{args.target}{args.tag}_oof.npz"
 np.savez(npz_path, pat=pats[pool], y=ypool, oof=oof, auroc=a, ci=[lo, hi])
 
-row = {"target": args.target, "optim": args.optim, "swa": args.swa, "unfreeze": args.unfreeze,
-       "drop": args.drop, "wd": args.wd, "epochs": args.epochs, "seeds": args.seeds,
+row = {"target": args.target, "optim": args.optim, "swa": args.swa, "swa_k": args.swa_k,
+       "tta": args.tta, "cosine": args.cosine, "unfreeze": args.unfreeze,
+       "drop": args.drop, "wd": args.wd, "enc_lr": args.enc_lr, "head_lr": args.head_lr,
+       "epochs": args.epochs, "seeds": args.seeds,
        "n": len(ypool), "n_pos": int(ypool.sum()), "auroc": round(a, 4), "ci_lo": round(lo, 4),
        "ci_hi": round(hi, 4), "ap": round(apv, 4), "runtime_s": round(runtime, 1), "npz": npz_path,
        "tag": args.tag}

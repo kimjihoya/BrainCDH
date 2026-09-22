@@ -17,7 +17,8 @@ import nibabel as nib
 import torch, torch.nn as nn
 
 sys.path.insert(0, os.path.dirname(__file__))
-from ft_model import load_operating_model, normalize_clinical  # also puts repo root on sys.path
+from ft_model import load_operating_model, normalize_clinical, load_clinical_csv  # also puts repo root on sys.path
+from clinical_labels import clean as clean_labels
 import paths
 
 ap = argparse.ArgumentParser()
@@ -40,7 +41,7 @@ for s in range(args.seeds):
     net, meta = load_operating_model(args.ckpt_dir, seed=s, device=device)
     nets.append(net)
 CF = meta["tab_features"]
-clin = pd.read_csv(args.clinical_csv, dtype={"record_id": str}, encoding="utf-8-sig").set_index("record_id")
+clin = load_clinical_csv(args.clinical_csv)
 
 # patients with a label + a DWI volume (reuse the OOF cohort order)
 oof = np.load("results/mrs/finetune_mrs2_tronly_adamw_oof.npz", allow_pickle=True)
@@ -105,7 +106,7 @@ print(rank.head(10).to_string(index=False))
 
 try:
     import matplotlib; matplotlib.use("Agg")
-    shap.summary_plot(SHAP, features=TABraw, feature_names=CF, show=False, max_display=15)
+    shap.summary_plot(SHAP, features=TABraw, feature_names=clean_labels(CF), show=False, max_display=15)
     import matplotlib.pyplot as plt
     plt.tight_layout(); plt.savefig(os.path.join(args.out_dir, "clinical_shap_beeswarm.png"), dpi=150)
     print(f"\nsaved -> {args.out_dir}/clinical_shap_importance.csv, clinical_shap_beeswarm.png")

@@ -19,7 +19,7 @@ import nibabel as nib
 import torch
 
 sys.path.insert(0, os.path.dirname(__file__))
-from ft_model import load_operating_model, normalize_clinical  # also puts repo root on sys.path
+from ft_model import load_operating_model, normalize_clinical, load_clinical_csv  # also puts repo root on sys.path
 import paths
 
 ap = argparse.ArgumentParser()
@@ -40,7 +40,7 @@ for s in range(args.seeds):
     net, meta = load_operating_model(args.ckpt_dir, seed=s, device=device)
     nets.append(net)
 CF = meta["tab_features"]
-clin = pd.read_csv(args.clinical_csv, dtype={"record_id": str}, encoding="utf-8-sig").set_index("record_id")
+clin = load_clinical_csv(args.clinical_csv)
 oof = np.load("results/mrs/finetune_mrs2_tronly_adamw_oof.npz", allow_pickle=True)
 ytrue = {p: int(y) for p, y in zip(oof["pat"].astype(str), oof["y"])}
 pids = [p for p in oof["pat"].astype(str)

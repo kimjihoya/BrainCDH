@@ -8,6 +8,7 @@ The FTNet definition below MUST match codes/mrs/train_mrs_endtoend.py.
 """
 import os, sys, json
 import numpy as np
+import pandas as pd
 import torch, torch.nn as nn, torch.nn.functional as F
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,6 +70,20 @@ def load_operating_model(ckpt_dir, seed=0, device="cuda", n_tab=32, unfreeze=1, 
     net.eval()
     meta = json.load(open(os.path.join(ckpt_dir, "metadata.json")))
     return net, meta
+
+
+def load_clinical_csv(path):
+    """Read all_data.csv with the male 'm'/'f' -> 1/0 fix applied (see
+    results/INPUT_VARIABLES.md and codes/mrs/train_mrs_endtoend_fixed.py --
+    the raw column is text, and every script that skipped this conversion
+    before calling pd.to_numeric silently turned `male` into an all-NaN,
+    mean-imputed constant). Use this instead of a bare pd.read_csv in any
+    XAI script so inference-time sex matches what the fixed checkpoints
+    were actually trained on."""
+    clin = pd.read_csv(path, dtype={"record_id": str}, encoding="utf-8-sig").set_index("record_id")
+    if "male" in clin.columns:
+        clin["male"] = clin["male"].astype(str).str.strip().str.lower().map({"m": 1.0, "f": 0.0})
+    return clin
 
 
 def normalize_clinical(tab_raw, meta):

@@ -14,7 +14,7 @@ Run from the repository root. Input defaults to the training distribution (whole
 """
 import os, sys, glob, argparse, numpy as np, pandas as pd, nibabel as nib, torch
 sys.path.insert(0, os.path.dirname(__file__))
-from ft_model import load_operating_model, normalize_clinical  # also puts repo root on sys.path
+from ft_model import load_operating_model, normalize_clinical, load_clinical_csv  # also puts repo root on sys.path
 import paths
 
 ap = argparse.ArgumentParser()
@@ -39,7 +39,7 @@ nets, meta = [], None
 for s in range(args.seeds):
     net, meta = load_operating_model(args.ckpt_dir, seed=s, device=device); nets.append(net)
 CF = meta["tab_features"]
-clin = pd.read_csv(args.clinical_csv, dtype={"record_id": str}, encoding="utf-8-sig").set_index("record_id")
+clin = load_clinical_csv(args.clinical_csv)
 
 
 def znorm(v):
