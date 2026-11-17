@@ -1,8 +1,8 @@
 """
 Recover true-trace (b=1000) DWI for the 262 patients whose DWI_preprocessed
-volume was actually a non-diffusion-weighted b0 reference image (see
-DWI_MODALITY_QC_TODO.md). Source: DWI_b1000_recovered.zip (flat zip, one
-folder per patient, one subfolder per DICOM series — NOT the nested
+volume was actually a non-diffusion-weighted b0 reference image (identified
+by qc/check_dwi_bvalue_from_dicom.py). Source: DWI_b1000_recovered.zip (flat
+zip, one folder per patient, one subfolder per DICOM series — NOT the nested
 DWI_data.zip layout).
 
 Matching rule (verified on multiple patients): the correct b1000/TRACEW

@@ -50,7 +50,7 @@ TARGETS = {
 }
 # e2e reference numbers (already trained, encoder fine-tuned) for comparison only
 # Updated 2026-11-12 after the b0/b1000 DWI modality fix (233/815 patients' "DWI" was actually a
-# non-diffusion b0 reference image; corrected via DWI_b1000_recovered.zip -- see DWI_MODALITY_QC_TODO.md).
+# non-diffusion b0 reference image; corrected via the recovery script in preprocessing/recover_b1000_dwi.py).
 # n/n_pos unchanged (same 815-patient cohort, only pixel content corrected for 233 patients).
 E2E_REF = {
     "dis_mrs":  {"oof_auroc": 0.8269, "ci": [0.7929, 0.8591], "holdout_auroc": 0.8780, "n": 815, "n_pos": 279},

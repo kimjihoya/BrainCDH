@@ -38,12 +38,13 @@ intensity/occlusion mechanics, not learned prognostic content.
 
 Usage:
     python codes/xai/occlusion_saliency_sweep.py --gpu 0 \
-        --pat_csv /tmp/.../occlusion_cohort_clean97.csv \
+        --pat_csv toastohe_results/occlusion/cohort.csv \
         --out_dir toastohe_results/occlusion/full_sweep_v2
     # sanity-check control (untrained network, same patients):
     python codes/xai/occlusion_saliency_sweep.py --gpu 0 --random_init 1 \
-        --pat_csv /tmp/.../occlusion_cohort_clean97.csv \
+        --pat_csv toastohe_results/occlusion/cohort.csv \
         --out_dir toastohe_results/occlusion/full_sweep_v2_randinit
+--pat_csv is any CSV with a record_id column (the cohort to run).
 Run from the repository root. GPU required.
 """
 import os, sys, argparse
