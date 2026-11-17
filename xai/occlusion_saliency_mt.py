@@ -31,6 +31,10 @@ ap.add_argument("--out_dir", default="new_results/xai_multitask/occlusion")
 ap.add_argument("--dwi_dir", default=paths.DWI_DIR)  # training distribution (compute input)
 ap.add_argument("--brain_dir", default="", help="skull-stripped dir: restrict occlusion to brain + use as display bg")
 ap.add_argument("--clinical_csv", default=paths.CLINICAL_CSV)
+ap.add_argument("--oof_npz", default="new_results/multitask_test/multitask_oof.npz",
+                 help="which checkpoint family's OOF npz to rank patients from for --pat auto "
+                      "(must match --ckpt_dir's training cohort, e.g. the toastohe full/oof npz "
+                      "for a toastohe ckpt_dir)")
 args = ap.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -101,7 +105,7 @@ def run(pid):
 if args.pat != "auto":
     pids = [args.pat]
 else:
-    _mt = np.load("new_results/multitask_test/multitask_oof.npz", allow_pickle=True)
+    _mt = np.load(args.oof_npz, allow_pickle=True)
     _tj = ["dis_mrs", "mrs1y", "mrs3mo"].index(args.task)
     _m = _mt["mask"][:, _tj]
     oof = {"pat": _mt["pat"][_m], "oof": _mt["oof"][_m, _tj], "y": _mt["y"][_m, _tj]}

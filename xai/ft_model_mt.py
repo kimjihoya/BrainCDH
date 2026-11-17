@@ -69,16 +69,21 @@ class MTNetXAI(nn.Module):
         return s.head(feat)
 
 
-def load_operating_model(ckpt_dir, seed=0, device="cuda", n_tab=32, unfreeze=1, use_t2=False, task="mrs3mo"):
+def load_operating_model(ckpt_dir, seed=0, device="cuda", n_tab=None, unfreeze=1, use_t2=False, task="mrs3mo"):
     """Same name/signature style as ft_model.py's single-task loader (drop-in
-    replacement in the XAI scripts) plus a `task` kwarg selecting the head."""
+    replacement in the XAI scripts) plus a `task` kwarg selecting the head).
+    n_tab is read from the checkpoint's own metadata.json (len(tab_features))
+    unless explicitly overridden -- checkpoints can have 32 (raw toast) or 38
+    (toast one-hot expanded) tabular inputs, and must match exactly."""
+    meta = json.load(open(os.path.join(ckpt_dir, "metadata.json")))
+    if n_tab is None:
+        n_tab = len(meta["tab_features"])
     enc = _load_triad(TRIAD_CKPT).encoder
     net = MTNetXAI(enc, n_tab, unfreeze_last=unfreeze).to(device)
     state = torch.load(os.path.join(ckpt_dir, f"model_seed{seed}.pt"), map_location=device)
     net.load_state_dict(state)
     net.eval()
     net.set_task(TASKS.index(task))
-    meta = json.load(open(os.path.join(ckpt_dir, "metadata.json")))
     return net, meta
 
 

@@ -49,10 +49,13 @@ TARGETS = {
     "mrs3mo": "mrs3mo",
 }
 # e2e reference numbers (already trained, encoder fine-tuned) for comparison only
+# Updated 2026-11-12 after the b0/b1000 DWI modality fix (233/815 patients' "DWI" was actually a
+# non-diffusion b0 reference image; corrected via DWI_b1000_recovered.zip -- see DWI_MODALITY_QC_TODO.md).
+# n/n_pos unchanged (same 815-patient cohort, only pixel content corrected for 233 patients).
 E2E_REF = {
-    "dis_mrs":  {"oof_auroc": 0.837, "ci": [0.803, 0.869], "holdout_auroc": 0.895, "n": 815, "n_pos": 279},
-    "mrs1y":    {"oof_auroc": 0.835, "ci": [0.795, 0.873], "holdout_auroc": 0.790, "n": 615, "n_pos": 118},
-    "mrs3mo":   {"oof_auroc": 0.810, "ci": [0.766, 0.850], "holdout_auroc": 0.765, "n": 686, "n_pos": 149},
+    "dis_mrs":  {"oof_auroc": 0.8269, "ci": [0.7929, 0.8591], "holdout_auroc": 0.8780, "n": 815, "n_pos": 279},
+    "mrs1y":    {"oof_auroc": 0.8472, "ci": [0.8048, 0.8852], "holdout_auroc": 0.8041, "n": 615, "n_pos": 118},
+    "mrs3mo":   {"oof_auroc": 0.8193, "ci": [0.7751, 0.8592], "holdout_auroc": 0.7821, "n": 686, "n_pos": 149},
 }
 
 PCA_DIM, C, N_SEEDS, N_FOLDS = 50, 0.1, 5, 5

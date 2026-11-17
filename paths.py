@@ -28,7 +28,9 @@ ADC_DIR           = f"{DATA_ROOT}/ADC_data/ADC-data"     # resampled ADC (extrac
 DWI_SKULLSTRIP_DIR = f"{DATA_ROOT}/DWI_skullstrip"       # optional skull-stripped DWI (xai / probes)
 
 # ── Raw archives (only needed to re-run preprocessing from DICOM) ────────────
-DWI_ZIP = f"{DATA_ROOT}/DWI_data/DWI_data.zip"
+DWI_ZIP = f"{DATA_ROOT}/DWI_data.zip"
+DWI_B1000_RECOVERED_ZIP = f"{DATA_ROOT}/DWI_b1000_recovered.zip"   # recovered true-trace b1000 series for the 262 b0-contaminated patients
+DWI_RECOVERED_DIR        = f"{DATA_ROOT}/DWI_preprocessed_b1000_fixed"  # output: corrected volumes (non-destructive, separate from DWI_DIR)
 
 # ── Tabular data ────────────────────────────────────────────────────────────
 CLINICAL_CSV = f"{DATA_ROOT}/all_data.csv"               # admission clinical features

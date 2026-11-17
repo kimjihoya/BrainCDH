@@ -31,6 +31,9 @@ ap.add_argument("--n", type=int, default=300)
 ap.add_argument("--out_dir", default="new_results/xai_multitask/modality")
 ap.add_argument("--dwi_dir", default=paths.DWI_DIR)
 ap.add_argument("--clinical_csv", default=paths.CLINICAL_CSV)
+ap.add_argument("--oof_npz", default="new_results/multitask_test/multitask_oof.npz",
+                 help="which checkpoint family's OOF npz to pull the patient cohort/order from "
+                      "(must match --ckpt_dir's training cohort, e.g. the _toastohe npz for a toastohe ckpt_dir)")
 args = ap.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -42,7 +45,7 @@ for s in range(args.seeds):
     nets.append(net)
 CF = meta["tab_features"]
 clin = load_clinical_csv(args.clinical_csv)
-_mt = np.load("new_results/multitask_test/multitask_oof.npz", allow_pickle=True)
+_mt = np.load(args.oof_npz, allow_pickle=True)
 _tj = ["dis_mrs", "mrs1y", "mrs3mo"].index(args.task)
 _m = _mt["mask"][:, _tj]
 oof = {"pat": _mt["pat"][_m], "oof": _mt["oof"][_m, _tj], "y": _mt["y"][_m, _tj]}
