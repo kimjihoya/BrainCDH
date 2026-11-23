@@ -5,7 +5,7 @@ codes/shared/clinical_features.py instead of fed in raw/z-scored as if
 continuous -- matches the operating checkpoint (train_mrs_multitask.py).
 
 Same single-factor-at-a-time sweep design as the original ablation, PLUS 3
-new levers not in the original 11 (requested when redoing this for TOAST-OHE):
+new levers not in the original 11:
   --enc_lr 2e-6     (0.2x baseline 1e-5 -- original only tested 5x increase)
   --pos_weight 0    (plain BCE, no inverse-frequency class-balance term)
   --seeds 5         (5-seed ensemble vs the operating 3-seed)

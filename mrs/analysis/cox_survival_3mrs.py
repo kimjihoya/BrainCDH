@@ -9,8 +9,8 @@ cohort has no Death/Dementia follow-up in this project and is excluded.
 
 Index date = arrival (admission). Event -> event_date. Censored -> administrative
 data-lock (latest observed event date anywhere in the cohort). Each prob_poor is
-the out-of-fold (train-CV) / holdout prediction from the TOAST-OHE operating
-model, so a patient's own outcome was never used to score that patient.
+the out-of-fold (train-CV) / holdout prediction from the operating model,
+so a patient's own outcome was never used to score that patient.
 
 High/low risk-group threshold = Youden-optimal cut computed on train_cv_oof ONLY
 (honest, holdout-blind).
@@ -191,7 +191,7 @@ def main():
 
         fig, axes = plt.subplots(1, len(EVENTS), figsize=(12, 5.5))
         md_sections.append(f"\n## {task} — {kr_label}\n\n"
-                            f"- 확률 소스(TOAST-OHE): `{prob_path}`\n"
+                            f"- 확률 소스: `{prob_path}`\n"
                             f"- 코호트 n={len(d)}, 기준(Ref) 컷(Youden, train_cv_oof only) = **{thr:.3f}**"
                             f" — 컷 미만은 Ref, 이상인 환자만 3등분해 T1(하위)~T3(상위)\n\n"
                             f"| 결과 | Ref n/ev | T1 n/ev, HR | T2 n/ev, HR | T3 n/ev, HR | log-rank p |\n"
@@ -247,9 +247,9 @@ def main():
     km_df.to_csv(km_csv, index=False)
     print(f"saved {km_csv}  ({len(km_df)} rows)")
 
-    md = ("# mRS 3개 모델(TOAST-OHE, 퇴원/1년/3개월) x Death/Dementia — Cox + KM (4군)\n\n"
+    md = ("# mRS 3개 모델(퇴원/1년/3개월) x Death/Dementia — Cox + KM (4군)\n\n"
           f"내부 코호트만 사용(외부검증 코호트 제외). Index=입원일, censor=데이터락 "
-          f"{lock.date()}. 각 prob_poor는 TOAST-OHE 모델의 train-CV OOF/holdout 예측(자기 자신의 "
+          f"{lock.date()}. 각 prob_poor는 모델의 train-CV OOF/holdout 예측(자기 자신의 "
           "라벨을 학습에 쓰지 않음). MACE는 사용자 지시에 따라 이 분석에서 제외.\n\n"
           "**그룹 정의:** Ref = prob_poor < Youden 컷(train_cv_oof에서만 계산, honest). "
           "컷 이상인 환자만 따로 모아 3등분(tertile)해 T1(그중 하위, 저위험)~T3(상위, 최고위험). "

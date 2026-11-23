@@ -103,7 +103,7 @@ fig.subplots_adjust(top=0.90, bottom=0.08, left=0.055, right=0.98)
 axA = fig.add_subplot(gs[0])
 mod_order = ["clinical", "dwi", "ours"]
 mod_label = {"clinical": "Clinical only", "dwi": "DWI only (frozen)",
-             "ours": "Our model (e2e fine-tuned, TOAST-OHE)"}
+             "ours": "Our model (e2e fine-tuned)"}
 mod_color = {"clinical": BLUE, "dwi": ORANGE, "ours": VIOLET}
 n_mod = len(mod_order)
 bar_w = 0.24
@@ -192,9 +192,9 @@ fig.legend(handles + [base_patch], labels_ + ["0 = operating baseline"], loc="lo
 posA = axA.get_position(); posA0 = posA
 posB = axesB[0].get_position()
 topB = max(ax.get_position().y1 for ax in axesB)
-fig.text(0.5, posA0.y1 + 0.050, "Modality ablation (TOAST-OHE)", ha="center", va="bottom",
+fig.text(0.5, posA0.y1 + 0.050, "Modality ablation", ha="center", va="bottom",
          fontsize=13, fontweight="bold")
-fig.text(0.5, topB + 0.062, "End-to-end fine-tune hyperparameter sensitivity (TOAST-OHE, 3 targets, 14 levers)",
+fig.text(0.5, topB + 0.062, "End-to-end fine-tune hyperparameter sensitivity (3 targets, 14 levers)",
          ha="center", va="bottom", fontsize=13, fontweight="bold")
 fig.text(posA.x0 - 0.040, posA0.y1 + 0.085, "A", transform=fig.transFigure,
          fontsize=16, fontweight="bold")

@@ -46,8 +46,8 @@ PCA_GRID = [20, 50, 80]
 def main():
     pat, tab_legacy, t2, pools = load_features()
     clin = pd.read_csv(CLINICAL_CSV, dtype={"record_id": str}, encoding="utf-8-sig").set_index("record_id")
-    tab = build_tab_matrix(clin, pat, CF)  # TOAST-OHE 38-feature matrix, replaces the cached 27-feature one
-    print(f"tab rebuilt: {tab_legacy.shape} (legacy, raw toast) -> {tab.shape} (TOAST-OHE)", flush=True)
+    tab = build_tab_matrix(clin, pat, CF)  # one-hot-encoded 38-feature matrix, replaces the cached 27-feature one
+    print(f"tab rebuilt: {tab_legacy.shape} (legacy, raw toast) -> {tab.shape} (one-hot encoded)", flush=True)
 
     labels = load_labels()
     rows = []
