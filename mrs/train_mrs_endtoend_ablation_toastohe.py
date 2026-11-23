@@ -1,10 +1,8 @@
-"""TOAST-OHE version of train_mrs_endtoend_ablation_fixed.py -- hyperparameter
-ablation for the end-to-end multimodal mRS fine-tune, generalized across the
-3 targets (dis_mrs / mrs1y / mrs3mo), with the nominal 7-level `toast` column
-one-hot encoded (toast_1..toast_7) via codes/shared/clinical_features.py
-instead of fed in raw/z-scored as if continuous -- matches the operating
-TOAST-OHE checkpoint (train_mrs_multitask_toastohe.py) used everywhere else
-in toastohe_results/.
+"""Hyperparameter ablation for the end-to-end multimodal mRS fine-tune,
+generalized across the 3 targets (dis_mrs / mrs1y / mrs3mo), with the
+nominal 7-level `toast` column one-hot encoded (toast_1..toast_7) via
+codes/shared/clinical_features.py instead of fed in raw/z-scored as if
+continuous -- matches the operating checkpoint (train_mrs_multitask_toastohe.py).
 
 Same single-factor-at-a-time sweep design as the original ablation, PLUS 3
 new levers not in the original 11 (requested when redoing this for TOAST-OHE):

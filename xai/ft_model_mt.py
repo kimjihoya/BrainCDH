@@ -4,7 +4,7 @@ the existing occlusion/SHAP/modality-attribution/Grad-CAM scripts work with
 the multi-task checkpoint (new_results/checkpoints/mrs_multitask_adamw/) by
 swapping the loader and picking which task's head to explain.
 
-Architecture mirrors codes/mrs/train_mrs_multitask_test.py::MTNet exactly
+Architecture mirrors codes/mrs/train_mrs_multitask_toastohe.py::MTNet exactly
 (shared DWI+clinical encoder, 3 independent heads for dis_mrs/mrs1y/mrs3mo).
 `.head` is a property returning the currently-selected task's head so code
 that does `net.head[-1]` (raw Linear weight access, e.g. modality_attribution.py,

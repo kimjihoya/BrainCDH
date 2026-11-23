@@ -9,7 +9,7 @@ GradientExplainer (a few background samples) gives per-feature SHAP values; we r
 mean |SHAP| ranking (CSV) and a beeswarm summary plot. SHAP is averaged over the seed ensemble.
 
 Usage:
-    python xai/shap_clinical.py --gpu 0 --n 200 --out_dir results/xai/shap
+    python xai/shap_clinical_mt.py --gpu 0 --n 200 --out_dir results/xai/shap
 Run from the repository root.
 """
 import os, sys, argparse, numpy as np, pandas as pd

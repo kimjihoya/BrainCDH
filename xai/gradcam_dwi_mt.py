@@ -10,8 +10,8 @@ of spatial detail vs. semantic content. The encoder is re-run with gradients on 
 (grad_all=True), since the operating forward wraps frozen stages in no_grad.
 
 Usage:
-    python xai/gradcam_dwi.py --gpu 0 --pat <pat_id> --out_dir results/xai/gradcam
-    python xai/gradcam_dwi.py --gpu 0 --pat auto --topk 12   # most confident poor-outcome cases
+    python xai/gradcam_dwi_mt.py --gpu 0 --pat <pat_id> --out_dir results/xai/gradcam
+    python xai/gradcam_dwi_mt.py --gpu 0 --pat auto --topk 12   # most confident poor-outcome cases
 Run from the repository root.
 """
 import os, sys, argparse, numpy as np, pandas as pd

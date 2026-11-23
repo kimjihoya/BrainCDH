@@ -1,19 +1,13 @@
-"""Same as train_mrs_multitask_test.py (the script that produced the operating
-new_results/checkpoints/mrs_multitask_adamw/ checkpoint used throughout XAI/
-comparator/Cox analyses), EXCEPT the nominal 7-level `toast` (TOAST etiologic
-subtype) column is one-hot encoded (toast_1..toast_7) instead of being fed in
-raw and z-scored as if it were continuous/ordinal. toast ranked #5 of 32 by
-SHAP |value| (new_results/xai_multitask/shap/clinical_shap_importance.csv),
-so this was not a negligible approximation -- see
-results/INPUT_VARIABLES.md's own "Categorical (treated as continuous)" note.
+"""Operating multi-task mRS model: one shared Triad DWI + clinical encoder
+with three independent linear heads (discharge / 3-month / 1-year mRS),
+trained jointly with a per-patient-masked multi-task BCE loss. The nominal
+7-level `toast` (TOAST etiologic subtype) column is one-hot encoded
+(toast_1..toast_7) via codes/shared/clinical_features.py instead of being
+fed in raw and z-scored as if it were continuous/ordinal, shared with the
+xai/ loaders so a checkpoint's tab_features/tab_mean/tab_std always match
+what inference code builds from the raw CSV.
 
-Everything else (architecture, hyperparameters, cohort, 3 run modes) is
-identical to train_mrs_multitask_test.py; only CF/TAB construction changed
-(via codes/shared/clinical_features.py, shared with the xai/ loaders so a
-checkpoint's tab_features/tab_mean/tab_std always match what inference code
-builds from the raw CSV).
-
-Usage (mirrors the original 3 modes):
+Usage (3 run modes):
     python codes/mrs/train_mrs_multitask_toastohe.py --gpu 0                      # tr-only OOF
     python codes/mrs/train_mrs_multitask_toastohe.py --gpu 1 --holdout 1 --seeds 3  # holdout
     python codes/mrs/train_mrs_multitask_toastohe.py --gpu 2 --save_final 1 --seeds 3  # deployable checkpoint

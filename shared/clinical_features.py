@@ -1,10 +1,8 @@
 """Shared helper so every script that builds the 32-feature clinical tabular vector
 (training scripts AND xai/ft_model_mt.py inference-time loaders) expands the
 nominal 7-level `toast` column (TOAST etiologic subtype -- no natural order,
-previously fed in raw as a single z-scored integer, see
-new_results/xai_multitask/shap/clinical_shap_importance.csv: toast ranks #5 by
-SHAP |value|, so the ordinal-treatment approximation was not negligible) into
-7 one-hot indicator columns the SAME way everywhere, so a checkpoint's saved
+previously fed in raw as a single z-scored integer) into 7 one-hot indicator
+columns the SAME way everywhere, so a checkpoint's saved
 `tab_features`/`tab_mean`/`tab_std` always lines up with what inference code
 builds from the raw CSV.
 

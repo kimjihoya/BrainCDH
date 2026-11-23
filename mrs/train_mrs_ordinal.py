@@ -1,31 +1,16 @@
 """Ordinal mRS (0-6) prediction, ONE independent model per timepoint
 (--target dis_mrs|mrs1y|mrs3mo) -- NOT a 4th head bolted onto the existing
 binary multi-task model. Separate training run per outcome, same recipe as
-the operating per-task binary model (train_mrs_endtoend_fixed.py: AdamW,
-SWA, drop=0.6, wd=0.05, unfreeze=1, cosine, TTA), only the head/loss differ.
+the operating per-task binary model (AdamW, SWA, drop=0.6, wd=0.05,
+unfreeze=1, cosine, TTA), only the head/loss differ.
 
-Why a separate model and not a joint aux head: we already tried adding an
-ordinal aux loss INSIDE the binary multi-task training loop (CORN aux task,
-code review #9, see train_lightning_multitask.py) -- mRS-itself improved but
-the 4 main binary tasks got WORSE (shared gradient interference), so it was
-turned off by default. Framed after NYU/Razavian-lab's admission-only
-multimodal stroke paper (medRxiv 2026.05.27.26354289), which reports BOTH
-binary and ordinal mRS from two separately-trained models (not one shared
-head) -- this script follows that structure, so the existing binary
-operating checkpoints are untouched.
-
-Loss: CORN ordinal loss (Cao et al. 2020) -- K-1=6 conditional rank logits,
-ported from train_lightning_multitask.py's masked_corn_loss/corn_decode
-(already used/tested in this repo for the #9 aux-head experiment). NYU's own
-paper used a softmax 7-way "soft ordinal cross-entropy" instead; CORN is a
-reasonable substitute already validated in this codebase, not a literal
-clone of their loss.
+Loss: CORN ordinal loss (Cao et al. 2020) -- K-1=6 conditional rank logits.
 
 TOAST is one-hot encoded (toast_1..toast_7) via codes/shared/clinical_features.py,
 same as train_mrs_multitask_toastohe.py -- every model in this project now
 treats TOAST consistently as nominal, not ordinal/continuous.
 
-Usage (mirrors train_mrs_endtoend_fixed.py's 3 modes):
+Usage (mirrors the operating model's 3 modes):
     python codes/mrs/train_mrs_ordinal.py --target mrs3mo --gpu 0                      # tr-only OOF
     python codes/mrs/train_mrs_ordinal.py --target mrs3mo --gpu 0 --holdout 1 --seeds 3 # holdout
     python codes/mrs/train_mrs_ordinal.py --target mrs3mo --gpu 0 --save_final 1 --seeds 3  # deployable ckpt

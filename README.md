@@ -8,30 +8,34 @@ discharge, 3 months, and 1 year.
 
 ## Highlights
 
-- End-to-end multimodal stroke outcome prediction (DWI + 32 admission
-  clinical variables), same recipe applied unchanged across all 3 mRS targets
+- End-to-end multimodal stroke outcome prediction (DWI + 38 admission
+  clinical variables, TOAST etiologic subtype one-hot encoded), same recipe
+  applied unchanged across all 3 mRS targets
 - **Operating model: multi-task BrainCDH** — one shared DWI + clinical
   encoder, one independent linear head per mRS time point, adopted after
-  head-to-head comparison against three fully independent single-task models
-  (`new_results/MULTITASK_SUMMARY.md`)
+  head-to-head comparison against independent single-task models
 - Pretrained MRI foundation encoder (Triad, DWI), last stage fine-tuned
-- Explainability via occlusion, Grad-CAM, SHAP, and modality attribution —
-  run for both the operating multi-task model and the single-task comparison
+- Explainability via occlusion (cohort-wide, with null-distribution and
+  untrained-network sanity checks), Grad-CAM, SHAP, and modality attribution
 - Modality + hyperparameter ablation studies across all 3 mRS targets
 - Cox / Kaplan-Meier survival analysis linking predicted risk to all-cause
   mortality and incident vascular dementia
 - External validation on an independent second-institution cohort
-- **AUROC (3-month mRS, operating multi-task model):** 0.817 (internal CV),
-  0.793 (holdout), 0.869 (external validation)
+- **AUROC (3-month mRS, operating multi-task model):** 0.819 (internal CV),
+  0.782 (holdout), 0.853 (external validation)
 
-## 1. Main task — operating model (multi-task)
+## 1. Main task — operating model (multi-task, TOAST one-hot encoded)
 
-`mrs/train_mrs_multitask_test.py` holds the operating model: one shared
+`mrs/train_mrs_multitask_toastohe.py` holds the operating model: one shared
 Triad DWI + clinical encoder (last encoder stage fine-tuned) with three
 independent linear heads, one per mRS time point (discharge / 3-month /
 1-year), trained jointly with a per-patient-masked multi-task BCE loss (a
 patient missing a given time point's label simply doesn't contribute to that
-time point's loss). Checkpoint: `new_results/checkpoints/mrs_multitask_adamw/`.
+time point's loss). The 7-level nominal `toast` (TOAST etiologic subtype)
+clinical feature is one-hot encoded (`toast_1`..`toast_7` via
+`shared/clinical_features.py`) rather than fed in raw as a single z-scored
+integer — every model in this repo now treats TOAST consistently as nominal.
+Checkpoint: `new_results/checkpoints/mrs_multitask_adamw_toastohe/`.
 
 ```
 DWI [96³] ─▶ Triad PlainConvEncoder ─▶ gap-pool last 3 skips ─▶ BN ─▶ MLP ─▶ 128-d ┐
@@ -40,13 +44,9 @@ clinical (32, admission) ──────────────▶ MLP ─�
                                                                                                       └─▶ head(mrs1y)   ─▶ logit
 ```
 
-A fully independent single-task variant — three separate checkpoints, one
-per target, no shared weights — is kept as the comparison baseline:
-`mrs/train_mrs_endtoend_fixed.py` /
-`new_results/checkpoints/{dis_mrs,mrs1y,mrs3mo}_e2e_adamw/`. Both variants
-use the identical architecture, hyperparameters, and training recipe below;
-only the head count and loss differ. Full architecture diagrams for both:
-`new_results/ARCHITECTURE.md`.
+A separate ordinal variant (`mrs/train_mrs_ordinal.py`, mRS 0-6 via CORN
+ordinal loss, one independent model per timepoint) uses the same encoder,
+hyperparameters, and TOAST one-hot encoding; only the head/loss differ.
 
 | Flag | Effect |
 |---|---|
@@ -63,29 +63,31 @@ only the head count and loss differ. Full architecture diagrams for both:
 
 ```bash
 # operating multi-task model — train + save (3 seeds)
-python mrs/train_mrs_multitask_test.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
+python mrs/train_mrs_multitask_toastohe.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
        --unfreeze 1 --seeds 3 --save_final 1
 # holdout evaluation (run once)
-python mrs/train_mrs_multitask_test.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 --seeds 3 --holdout 1
+python mrs/train_mrs_multitask_toastohe.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 --seeds 3 --holdout 1
 
-# single-task comparison baseline (one call per target)
-python mrs/train_mrs_endtoend_fixed.py --target mrs3mo --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
+# ordinal variant (one call per target)
+python mrs/train_mrs_ordinal.py --target mrs3mo --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
        --unfreeze 1 --seeds 3 --save_final 1
 ```
 
 ### 1a. Ablation study
 
-`mrs/analysis/` (pre-fix) and `new_results/ablation/` (male-encoding-fixed
-rerun, current) hold the ablation and survival analyses used to justify the
+`mrs/analysis/` holds the ablation and survival analyses used to justify the
 operating model. All ablations use the same tr-only 5-fold cross-validation,
 holdout fully excluded from selection, as the operating model above.
 
 | File | Role |
 |---|---|
 | `ablation_modality_pooling.py` | frozen-embedding modality ablation (clinical / DWI / fusion) across all 3 targets, CPU-only |
-| `ablation_c_pca_sweep.py` | robustness sweep of the modality ablation over PCA-dim x regularization strength |
-| `mrs/train_mrs_endtoend_ablation_fixed.py` | one-factor-at-a-time + full factorial (2⁴: optimizer x ensemble x SWA x TTA) hyperparameter ablation, male-encoding fixed |
-| `new_results/ablation/make_factorial_parcoords_figure.py` | paper figure for the 2⁴ factorial ablation (mrs3mo) |
+| `modality_c_pca_sweep_toastohe.py` | robustness sweep of the modality ablation over PCA-dim x regularization strength |
+| `modality_c_pca_sweep_metrics_toastohe.py` | full per-method metrics (sensitivity/specificity/accuracy, not just AUROC) for the sweep's selected config |
+| `modality_ablation_oof_holdout_extval.py` | 3-way (train-CV OOF / holdout / external) scoring of the classical-ML modality ablation, matching the deep model's exact split convention |
+| `mrs/train_mrs_endtoend_ablation_toastohe.py` | one-factor-at-a-time hyperparameter ablation (11 levers) + full factorial (2⁴: optimizer x ensemble x SWA x TTA) |
+| `make_ablation_figure_toastohe.py` | paper figure summarizing both ablation studies across all 3 mRS targets |
+| `make_factorial_parcoords_figure_toastohe.py` | parallel-coordinates figure for the 2⁴ factorial ablation, all 3 mRS targets |
 
 **Finding:** optimizer (AdamW > RAdam) and ensemble size (3-seed > 1-seed)
 are the only hyperparameters with a consistent effect across all 3 targets;
@@ -96,14 +98,12 @@ See `new_results/ablation/FACTORIAL_ABLATION_mrs3mo.md` and
 
 ### 1b. Survival analysis (Cox / Kaplan-Meier)
 
-`new_results/cox_multitask/cox_survival_3mrs.py` (operating multi-task
-model) and its single-task counterpart `new_results/cox/cox_survival_3mrs.py`
-test whether each mRS model's predicted risk stratifies long-term outcomes
-(internal BRAIN cohort only — CV pool + holdout combined; the external
-cohort has no linked long-term follow-up).
+`mrs/analysis/cox_survival_3mrs_toastohe.py` tests whether each mRS model's
+predicted risk stratifies long-term outcomes (internal cohort only — CV pool
++ holdout combined; the external cohort has no linked long-term follow-up).
 
-- Outcomes: **all-cause mortality**, **incident vascular dementia**
-  (physician-diagnosed), and MACE (uniformly null — a validity check).
+- Outcomes: **all-cause mortality** and **incident vascular dementia**
+  (physician-diagnosed). MACE is excluded (uniformly null in every prior run).
 - Predictor: `prob_poor`, each patient's out-of-fold (or holdout)
   prediction — never trained on that patient's own label.
 - A "Reference" risk group is defined by the Youden-optimal threshold
@@ -111,18 +111,14 @@ cohort has no linked long-term follow-up).
   further tertile-split (T1/T2/T3) to test dose-response.
 - Continuous and categorical Cox models (`lifelines.CoxPHFitter`), Kaplan-Meier
   curves compared via the multivariate log-rank test. Sensitivity models
-  additionally adjust for age/sex, age/sex/NIHSS, and age/sex + 8
-  comorbidity/history variables.
+  additionally adjust for age/sex and age/sex/BMI.
 
 ```bash
-python new_results/cox_multitask/cox_survival_3mrs.py       # Cox fits + KM group assignment
-python new_results/cox_multitask/make_km_grid_figures.py    # lettered multi-panel KM figures
-python new_results/cox_multitask/make_supplementary_table_km.py  # per-group HR/CI/n supplementary table
+python mrs/analysis/cox_survival_3mrs_toastohe.py   # Cox fits + KM figures + summary markdown
 ```
 
-See `new_results/METHODS_EN.md` / `new_results/METHODS_KR.md` for the full
-methods write-up (English and Korean) and
-`new_results/cox_multitask/SURVIVAL_COX_SUMMARY.md` for results.
+Running the script also writes a human-readable `SURVIVAL_COX_SUMMARY.md`
+alongside the CSV outputs.
 
 ## 2. Pipeline
 
@@ -157,27 +153,31 @@ configs/              yaml configs for the frozen-probe / extraction pipeline
 
 ### 3. Explainability
 
-Run for both the operating multi-task model (`xai/*_mt.py`,
-`new_results/xai_multitask/`) and the single-task comparison
-(`xai/*.py`, `new_results/xai/`), via a shared model-loading interface
-(`xai/ft_model_mt.py` / `xai/ft_model.py`).
+Run against the operating multi-task model via a shared model-loading
+interface, `xai/ft_model_mt.py`.
 
 | Tool | Purpose | Output |
 |---|---|---|
-| `xai/occlusion_saliency_mt.py` | Lesion localization (primary) | occlusion ΔP map: slide a cube, measure the prediction drop. Whole-head input, occlusion restricted to brain |
+| `xai/occlusion_saliency_sweep.py` | Lesion localization (primary, cohort-wide) | occlusion ΔP map, lesion-overlap score vs. two null distributions (random-location, intensity-matched) + an untrained-network sanity check |
+| `xai/occlusion_saliency_mt.py` | Lesion localization (single patient) | occlusion ΔP map: slide a cube, measure the prediction drop. Whole-head input, occlusion restricted to brain |
 | `xai/gradcam_dwi_mt.py` | Visual explanation (illustrative) | 3D Grad-CAM heatmap (cleaner on skull-stripped display background; see note) |
 | `xai/shap_clinical_mt.py` | Clinical feature importance | SHAP beeswarm (paper-style labels via `xai/clinical_labels.py`) + mean-\|SHAP\| ranking |
-| `xai/modality_attribution_mt.py` | Modality contribution | exact split of each logit into image vs. clinical (the fusion head is linear over the concatenated features) — **not stable across independently-trained instances of this architecture**, see `new_results/ARCHITECTURE.md` |
+| `xai/modality_attribution_mt.py` | Modality contribution | exact split of each logit into image vs. clinical (the fusion head is linear over the concatenated features) — not stable across independently-trained instances of this architecture |
 
 Helpers: `contact_sheet.py` (tile all patients), `rank_best_cases.py` (rank
 by saliency-on-lesion overlap, used for both the top-N gallery and the
-TP/TN contrast montage in `new_results/xai_multitask/make_tp_tn_montage.py`).
+TP/TN contrast montage), `render_saliency_png.py` (PNG overlays from saved
+saliency NIfTIs, no viewer needed).
 
 ```bash
-python xai/occlusion_saliency_mt.py --gpu 0 --task mrs3mo --pat auto --topk 20
-python xai/rank_best_cases.py --dir new_results/xai_multitask/occlusion --suffix _occ --top 12
-python xai/modality_attribution_mt.py --gpu 0 --task mrs3mo --n 300
-python xai/shap_clinical_mt.py --gpu 0 --task mrs3mo --n 200
+CKPT=new_results/checkpoints/mrs_multitask_adamw_toastohe
+OOF=toastohe_results/predictions/multitask_oof.npz
+
+python xai/occlusion_saliency_sweep.py --gpu 0 --task mrs3mo --ckpt_dir $CKPT \
+       --pat_csv toastohe_results/occlusion/cohort.csv --out_dir toastohe_results/occlusion/full_sweep
+python xai/rank_best_cases.py --dir toastohe_results/occlusion/full_sweep --suffix _occ --top 12
+python xai/modality_attribution_mt.py --gpu 0 --task mrs3mo --ckpt_dir $CKPT --oof_npz $OOF --n 1000
+python xai/shap_clinical_mt.py --gpu 0 --task mrs3mo --ckpt_dir $CKPT --oof_npz $OOF --n 200
 ```
 
 Note on saliency: the operating model uses global average pooling, so its decision is global and

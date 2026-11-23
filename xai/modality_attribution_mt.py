@@ -11,7 +11,7 @@ signed contribution to the logit; globally we report mean |contribution| and how
 the dominant driver. Contributions are averaged over the seed ensemble.
 
 Usage:
-    python xai/modality_attribution.py --gpu 0 --n 300 --out_dir results/xai/modality
+    python xai/modality_attribution_mt.py --gpu 0 --n 300 --out_dir results/xai/modality
 Run from the repository root.
 """
 import os, sys, argparse, numpy as np, pandas as pd
