@@ -5,7 +5,7 @@ modality_c_pca_sweep_results_toastohe.csv. The sweep script computed p (OOF
 probability) in-memory and only kept auroc/ap -- this reruns oof_auc() just for
 the winning configs to get p back and score it properly.
 
-Usage: python toastohe_results/ablation/modality_c_pca_sweep_metrics_toastohe.py
+Usage: python toastohe_results/ablation/modality_c_pca_sweep_metrics.py
 """
 import sys, os, warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -84,6 +84,6 @@ out = pd.DataFrame(rows)
 cols = ["target", "modality", "C", "pca_dim", "n", "n_pos", "threshold(Youden)",
         "Sensitivity", "Specificity", "Accuracy", "Balanced accuracy", "AUROC", "95% CI"]
 out = out[cols]
-out.to_csv("toastohe_results/ablation/modality_c_pca_sweep_metrics_toastohe.csv", index=False)
+out.to_csv("toastohe_results/ablation/modality_c_pca_sweep_metrics.csv", index=False)
 print("\n" + out.to_string(index=False))
-print("\nsaved -> toastohe_results/ablation/modality_c_pca_sweep_metrics_toastohe.csv")
+print("\nsaved -> toastohe_results/ablation/modality_c_pca_sweep_metrics.csv")

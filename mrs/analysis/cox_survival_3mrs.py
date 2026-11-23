@@ -20,7 +20,7 @@ Outputs (all under toastohe_results/cox/):
   km_<task>.png           2-panel KM figure (Death / Dementia) per task
   SURVIVAL_COX_SUMMARY.md human-readable summary with embedded tables
 
-Usage: python toastohe_results/cox/cox_survival_3mrs_toastohe.py   (run from repo root)
+Usage: python toastohe_results/cox/cox_survival_3mrs.py   (run from repo root)
 """
 import sys, os
 import numpy as np
@@ -260,7 +260,7 @@ def main():
           "model2(adjusted_age_sex_bmi)는 age+sex+BMI(ht/wt, CF 모델입력 아님) 보정\n"
           "- `km_quartile_results.csv` — Ref/T1/T2/T3 4군 KM/Cox 요약\n"
           "- `km_<task>.png` — 태스크별 2패널(Death/Dementia) 4군 KM 그림\n"
-          "- `cox_survival_3mrs_toastohe.py` — 재현 코드\n")
+          "- `cox_survival_3mrs.py` — 재현 코드\n")
     md_path = f"{RESULT_DIR}/SURVIVAL_COX_SUMMARY.md"
     with open(md_path, "w") as f:
         f.write(md)

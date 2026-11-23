@@ -10,7 +10,7 @@ cached npz -- imaging features don't depend on clinical feature encoding.
 CPU-only (LogisticRegression), no GPU needed -- runs alongside the GPU
 hyperparameter-ablation queue.
 
-Usage: python toastohe_results/ablation/modality_c_pca_sweep_toastohe.py
+Usage: python toastohe_results/ablation/modality_c_pca_sweep.py
 """
 import sys, os, warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)

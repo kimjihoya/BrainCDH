@@ -7,7 +7,7 @@ unfreeze=1, cosine, TTA), only the head/loss differ.
 Loss: CORN ordinal loss (Cao et al. 2020) -- K-1=6 conditional rank logits.
 
 TOAST is one-hot encoded (toast_1..toast_7) via codes/shared/clinical_features.py,
-same as train_mrs_multitask_toastohe.py -- every model in this project now
+same as train_mrs_multitask.py -- every model in this project now
 treats TOAST consistently as nominal, not ordinal/continuous.
 
 Usage (mirrors the operating model's 3 modes):

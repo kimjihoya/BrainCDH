@@ -6,9 +6,9 @@ house style (surface/ink/grid tokens, Helvetica, dpi=1200 PNG + PDF).
 5 of the 16 corners per target reuse already-run OFAT rows from
 e2e_hparam_results_toastohe.csv (baseline, optim_radam, seeds1, swa_off,
 tta_off); the other 11 are fresh runs from factorial_raw/*.csv (see
-gpu*_factorial_queue.sh / train_mrs_endtoend_ablation_toastohe.py).
+gpu*_factorial_queue.sh / train_mrs_endtoend_ablation.py).
 
-Usage: python toastohe_results/ablation/make_factorial_parcoords_figure_toastohe.py
+Usage: python toastohe_results/ablation/make_factorial_parcoords_figure.py
 """
 import os
 import pandas as pd

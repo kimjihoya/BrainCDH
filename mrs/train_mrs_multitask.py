@@ -8,9 +8,9 @@ xai/ loaders so a checkpoint's tab_features/tab_mean/tab_std always match
 what inference code builds from the raw CSV.
 
 Usage (3 run modes):
-    python codes/mrs/train_mrs_multitask_toastohe.py --gpu 0                      # tr-only OOF
-    python codes/mrs/train_mrs_multitask_toastohe.py --gpu 1 --holdout 1 --seeds 3  # holdout
-    python codes/mrs/train_mrs_multitask_toastohe.py --gpu 2 --save_final 1 --seeds 3  # deployable checkpoint
+    python codes/mrs/train_mrs_multitask.py --gpu 0                      # tr-only OOF
+    python codes/mrs/train_mrs_multitask.py --gpu 1 --holdout 1 --seeds 3  # holdout
+    python codes/mrs/train_mrs_multitask.py --gpu 2 --save_final 1 --seeds 3  # deployable checkpoint
 Run from the repository root.
 """
 import os, glob, numpy as np, pandas as pd, warnings, argparse, sys

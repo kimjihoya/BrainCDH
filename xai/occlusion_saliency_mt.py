@@ -33,8 +33,7 @@ ap.add_argument("--brain_dir", default="", help="skull-stripped dir: restrict oc
 ap.add_argument("--clinical_csv", default=paths.CLINICAL_CSV)
 ap.add_argument("--oof_npz", default="new_results/multitask_test/multitask_oof.npz",
                  help="which checkpoint family's OOF npz to rank patients from for --pat auto "
-                      "(must match --ckpt_dir's training cohort, e.g. the toastohe full/oof npz "
-                      "for a toastohe ckpt_dir)")
+                      "(must match --ckpt_dir's training cohort)")
 args = ap.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu
 device = "cuda" if torch.cuda.is_available() else "cpu"

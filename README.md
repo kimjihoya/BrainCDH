@@ -26,7 +26,7 @@ discharge, 3 months, and 1 year.
 
 ## 1. Main task — operating model (multi-task, TOAST one-hot encoded)
 
-`mrs/train_mrs_multitask_toastohe.py` holds the operating model: one shared
+`mrs/train_mrs_multitask.py` holds the operating model: one shared
 Triad DWI + clinical encoder (last encoder stage fine-tuned) with three
 independent linear heads, one per mRS time point (discharge / 3-month /
 1-year), trained jointly with a per-patient-masked multi-task BCE loss (a
@@ -63,10 +63,10 @@ hyperparameters, and TOAST one-hot encoding; only the head/loss differ.
 
 ```bash
 # operating multi-task model — train + save (3 seeds)
-python mrs/train_mrs_multitask_toastohe.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
+python mrs/train_mrs_multitask.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
        --unfreeze 1 --seeds 3 --save_final 1
 # holdout evaluation (run once)
-python mrs/train_mrs_multitask_toastohe.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 --seeds 3 --holdout 1
+python mrs/train_mrs_multitask.py --optim adamw --swa 1 --wd 5e-2 --drop 0.6 --seeds 3 --holdout 1
 
 # ordinal variant (one call per target)
 python mrs/train_mrs_ordinal.py --target mrs3mo --optim adamw --swa 1 --wd 5e-2 --drop 0.6 \
@@ -82,12 +82,12 @@ holdout fully excluded from selection, as the operating model above.
 | File | Role |
 |---|---|
 | `ablation_modality_pooling.py` | frozen-embedding modality ablation (clinical / DWI / fusion) across all 3 targets, CPU-only |
-| `modality_c_pca_sweep_toastohe.py` | robustness sweep of the modality ablation over PCA-dim x regularization strength |
-| `modality_c_pca_sweep_metrics_toastohe.py` | full per-method metrics (sensitivity/specificity/accuracy, not just AUROC) for the sweep's selected config |
+| `modality_c_pca_sweep.py` | robustness sweep of the modality ablation over PCA-dim x regularization strength |
+| `modality_c_pca_sweep_metrics.py` | full per-method metrics (sensitivity/specificity/accuracy, not just AUROC) for the sweep's selected config |
 | `modality_ablation_oof_holdout_extval.py` | 3-way (train-CV OOF / holdout / external) scoring of the classical-ML modality ablation, matching the deep model's exact split convention |
-| `mrs/train_mrs_endtoend_ablation_toastohe.py` | one-factor-at-a-time hyperparameter ablation (11 levers) + full factorial (2⁴: optimizer x ensemble x SWA x TTA) |
-| `make_ablation_figure_toastohe.py` | paper figure summarizing both ablation studies across all 3 mRS targets |
-| `make_factorial_parcoords_figure_toastohe.py` | parallel-coordinates figure for the 2⁴ factorial ablation, all 3 mRS targets |
+| `mrs/train_mrs_endtoend_ablation.py` | one-factor-at-a-time hyperparameter ablation (11 levers) + full factorial (2⁴: optimizer x ensemble x SWA x TTA) |
+| `make_ablation_figure.py` | paper figure summarizing both ablation studies across all 3 mRS targets |
+| `make_factorial_parcoords_figure.py` | parallel-coordinates figure for the 2⁴ factorial ablation, all 3 mRS targets |
 
 **Finding:** optimizer (AdamW > RAdam) and ensemble size (3-seed > 1-seed)
 are the only hyperparameters with a consistent effect across all 3 targets;
@@ -98,7 +98,7 @@ See `new_results/ablation/FACTORIAL_ABLATION_mrs3mo.md` and
 
 ### 1b. Survival analysis (Cox / Kaplan-Meier)
 
-`mrs/analysis/cox_survival_3mrs_toastohe.py` tests whether each mRS model's
+`mrs/analysis/cox_survival_3mrs.py` tests whether each mRS model's
 predicted risk stratifies long-term outcomes (internal cohort only — CV pool
 + holdout combined; the external cohort has no linked long-term follow-up).
 
@@ -114,7 +114,7 @@ predicted risk stratifies long-term outcomes (internal cohort only — CV pool
   additionally adjust for age/sex and age/sex/BMI.
 
 ```bash
-python mrs/analysis/cox_survival_3mrs_toastohe.py   # Cox fits + KM figures + summary markdown
+python mrs/analysis/cox_survival_3mrs.py   # Cox fits + KM figures + summary markdown
 ```
 
 Running the script also writes a human-readable `SURVIVAL_COX_SUMMARY.md`

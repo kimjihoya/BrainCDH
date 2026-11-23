@@ -2,7 +2,7 @@
 generalized across the 3 targets (dis_mrs / mrs1y / mrs3mo), with the
 nominal 7-level `toast` column one-hot encoded (toast_1..toast_7) via
 codes/shared/clinical_features.py instead of fed in raw/z-scored as if
-continuous -- matches the operating checkpoint (train_mrs_multitask_toastohe.py).
+continuous -- matches the operating checkpoint (train_mrs_multitask.py).
 
 Same single-factor-at-a-time sweep design as the original ablation, PLUS 3
 new levers not in the original 11 (requested when redoing this for TOAST-OHE):
@@ -13,7 +13,7 @@ new levers not in the original 11 (requested when redoing this for TOAST-OHE):
 tr-only CV (holdout-test excluded) is the ONLY mode this script runs -- same
 honest model-selection protocol used everywhere else in this project.
 
-Usage: python codes/mrs/train_mrs_endtoend_ablation_toastohe.py --target mrs1y --optim radam --gpu 1
+Usage: python codes/mrs/train_mrs_endtoend_ablation.py --target mrs1y --optim radam --gpu 1
 """
 import os, sys, time, glob, json, csv, warnings, argparse
 warnings.filterwarnings("ignore")

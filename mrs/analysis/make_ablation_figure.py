@@ -10,7 +10,7 @@ using the TOAST-one-hot-encoded clinical feature set:
       toastohe_results/ablation/e2e_hparam_results_toastohe.csv
 
 Palette: dataviz skill's validated categorical palette (light mode).
-Usage: python toastohe_results/ablation/make_ablation_figure_toastohe.py
+Usage: python toastohe_results/ablation/make_ablation_figure.py
 """
 import numpy as np
 import pandas as pd
